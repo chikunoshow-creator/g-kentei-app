@@ -1,3 +1,5 @@
+import { QUESTIONS } from './questions.js';
+import { TERMS } from './terms.js';
 class GKenteiMasterApp {
   constructor() {
     this.storageKeys = {
