@@ -1,1 +1,3 @@
-
+export const ch2Terms = [
+  //... 
+];
