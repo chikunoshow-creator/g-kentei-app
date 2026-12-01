@@ -4,6 +4,7 @@ import { ch3Terms } from './terms/ch3_terms.js';
 import { ch4Terms } from './terms/ch4_terms.js';
 import { ch5Terms } from './terms/ch5_terms.js';
 import { ch6Terms } from './terms/ch6_terms.js';
+import { ch7Terms } from './terms/ch7_terms.js';
 
 export const TERMS = [
   ...ch1Terms,
@@ -11,5 +12,6 @@ export const TERMS = [
   ...ch3Terms,
   ...ch4Terms,
   ...ch5Terms,
-  ...ch6Terms
+  ...ch6Terms,
+  ...ch7Terms
 ];
