@@ -4,6 +4,7 @@ import { ch3Questions } from './questions/ch3.js';
 import { ch4Questions } from './questions/ch4.js';
 import { ch5Questions } from './questions/ch5.js';
 import { ch6Questions } from './questions/ch6.js';
+import { ch7Questions } from "./questions/ch7.js";
 
 export const QUESTIONS = [
   ...ch1Questions,
@@ -11,5 +12,7 @@ export const QUESTIONS = [
   ...ch3Questions,
   ...ch4Questions,
   ...ch5Questions,
-  ...ch6Questions
+  ...ch6Questions,
+  ...ch7Questions,
+
 ];
