@@ -1,4 +1,4 @@
-// test
+
 import { storage } from './storage.js';
 
 function escapeHtml(str) {
