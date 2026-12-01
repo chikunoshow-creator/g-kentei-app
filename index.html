@@ -52,7 +52,37 @@
           </div>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- 本番模擬試験 & 通常モード -->
+        <div class="home-actions">
+          <button class="btn btn-mock" onclick="app.startQuiz('mock')">
+            ⏱ 本番模擬試験（60分・60問）
+          </button>
+
+          <!-- ① 章別集中演習エリア -->
+          <div class="chapter-drill-box">
+            <div class="chapter-drill-title">🎯 章別集中演習（ピンポイント特訓）</div>
+            <div class="chapter-drill-controls">
+              <select id="quiz-chapter-select" class="filter-select">
+                <option value="all">すべての章</option>
+                <option value="1">第1章：人工知能（AI）とは</option>
+                <option value="2">第2章：人工知能をめぐる動向</option>
+                <option value="3">第3章：機械学習の具体的手法</option>
+                <option value="4">第4章：ディープラーニングの概要</option>
+                <option value="5">第5章：ディープラーニングの要素技術</option>
+                <option value="6">第6章：ディープラーニングの応用編</option>
+                <option value="7">第7章：AIの社会実装に向けて</option>
+                <option value="8">第8章：AIの法律と倫理</option>
+              </select>
+              <select id="quiz-count-select" class="filter-select count-select">
+                <option value="10">10問</option>
+                <option value="all">全問</option>
+              </select>
+            </div>
+            <button class="btn btn-chapter" onclick="app.startChapterQuiz()">
+              🎯 この条件で演習スタート
+            </button>
+          </div>
+
           <button class="btn btn-primary" onclick="app.startQuiz('random')">
             ⚡️ ランダム10問スタート
           </button>
@@ -77,10 +107,18 @@
       <main id="screen-quiz" class="card hidden">
         <div class="quiz-meta">
           <span id="quiz-mode-label">ランダム演習</span>
+          <span id="quiz-timer" class="quiz-timer hidden">⏱ 60:00</span>
           <span id="quiz-progress-text">1 / 10</span>
         </div>
         <div class="progress-bar-bg">
           <div id="quiz-progress-bar" class="progress-bar-fill"></div>
+        </div>
+
+        <!-- ③ 中断・即時解説ボタンバー -->
+        <div class="quiz-actions-top">
+          <button id="btn-abort-quiz" class="btn-abort" onclick="app.abortQuiz()">
+            ⏸ ここで採点して終了
+          </button>
         </div>
 
         <div id="question-text" class="question-title">問題文がここに入ります</div>
@@ -97,9 +135,15 @@
       </main>
 
       <main id="screen-result" class="card hidden">
-        <div style="text-align: center; font-weight: 700; color: var(--text-muted);">RESULT</div>
+        <div id="result-mode-badge" class="result-mode-badge">RESULT</div>
         <div class="result-score" id="result-score-text">0 / 10</div>
         <div class="result-comment" id="result-comment-text">ナイスファイトです！</div>
+
+        <!-- 模試・複数章演習時の章別正答率サマリー -->
+        <div id="result-chapter-summary" class="chapter-summary-box hidden">
+          <div class="chapter-summary-title">📊 分野（章）別 正答率</div>
+          <div id="chapter-summary-list" class="chapter-summary-list"></div>
+        </div>
 
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <button class="btn btn-ai" onclick="app.copyResultForAI()">
@@ -128,12 +172,34 @@
     <!-- ==================== 【B】単語帳セクション ==================== -->
     <div id="section-terms" class="hidden">
       <main class="card">
+        <!-- ⑤ サクサクモードの栞（しおり）復元バナー -->
+        <div id="terms-bookmark-banner" class="bookmark-banner hidden">
+          <div class="bookmark-info">
+            <span class="bookmark-icon">🔖</span>
+            <span id="terms-bookmark-text" class="bookmark-text">前回の続きがあります</span>
+          </div>
+          <div class="bookmark-actions">
+            <button class="bookmark-resume-btn" onclick="app.resumeBookmark()">再開</button>
+            <button class="bookmark-close-btn" onclick="app.dismissBookmark()" aria-label="閉じる">✕</button>
+          </div>
+        </div>
+
+        <!-- ④ 表示モード切替スイッチ（一覧3D ／ サクサク高速周回） -->
+        <div class="terms-view-switch">
+          <button id="btn-view-list" class="view-switch-btn active" onclick="app.setTermsViewMode('list')">
+            🎴 一覧（3D）
+          </button>
+          <button id="btn-view-rapid" class="view-switch-btn" onclick="app.setTermsViewMode('rapid')">
+            ⚡️ サクサク周回
+          </button>
+        </div>
+
         <div class="terms-search-box">
-          <input type="text" id="terms-search-input" class="search-input" placeholder="🔍 用語や意味を検索..." oninput="app.renderTermsList()">
+          <input type="text" id="terms-search-input" class="search-input" placeholder="🔍 用語や意味を検索..." oninput="app.renderTerms()">
         </div>
 
         <div class="terms-filters">
-          <select id="terms-chapter-filter" class="filter-select" onchange="app.renderTermsList()">
+          <select id="terms-chapter-filter" class="filter-select" onchange="app.renderTerms()">
             <option value="all">すべての章</option>
             <option value="1">第1章：人工知能（AI）とは</option>
             <option value="2">第2章：人工知能をめぐる動向</option>
@@ -144,7 +210,7 @@
             <option value="7">第7章：AIの社会実装に向けて</option>
             <option value="8">第8章：AIの法律と倫理</option>
           </select>
-          <select id="terms-status-filter" class="filter-select" onchange="app.renderTermsList()">
+          <select id="terms-status-filter" class="filter-select" onchange="app.renderTerms()">
             <option value="all">すべての単語</option>
             <option value="unlearned">未習得のみ</option>
             <option value="learned">習得済みのみ</option>
@@ -157,8 +223,16 @@
           <button class="terms-mode-btn" onclick="app.toggleCardMode()">⇄ 方向反転</button>
         </div>
 
-        <!-- ★ボスのアイデア：上部集約ヒントラベル -->
-        <div class="terms-hint-label">
+        <!-- サクサク設定サブバー -->
+        <div id="rapid-options-bar" class="rapid-options-bar hidden">
+          <label class="rapid-option-label">
+            <input type="checkbox" id="rapid-tap-advance" onchange="app.toggleRapidTapAdvance()">
+            <span>⚡️ 裏面タップでそのまま次の単語へ進む</span>
+          </label>
+        </div>
+
+        <!-- 上部集約ヒントラベル -->
+        <div id="terms-hint-label" class="terms-hint-label">
           💡 カードをタップすると表裏が切り替わります
         </div>
 
@@ -167,8 +241,33 @@
           <span id="terms-progress-info" style="color: var(--success); font-weight: bold;">習得率: 0%</span>
         </div>
 
-        <!-- 単語カード一覧 -->
+        <!-- 単語カード一覧（通常3Dモード） -->
         <div id="terms-card-list" class="terms-grid"></div>
+
+        <!-- ④ サクサク高速周回プレイヤー（アニメなし・0ms瞬間切替） -->
+        <div id="terms-rapid-player" class="rapid-player hidden">
+          <div id="rapid-card" class="rapid-card" onclick="app.handleRapidCardTap()">
+            <div class="card-top-row">
+              <span id="rapid-chapter-badge" class="term-chapter-badge">第1章</span>
+              <span id="rapid-side-label" class="side-label">【表面】</span>
+              <button id="rapid-learn-btn" class="term-learn-btn" onclick="app.toggleRapidTermLearned(event)">☆</button>
+            </div>
+            <div class="rapid-content-area">
+              <div id="rapid-card-text" class="card-text-term">用語</div>
+            </div>
+            <div id="rapid-tap-hint" class="rapid-tap-hint">タップで答えを表示</div>
+          </div>
+
+          <div class="rapid-nav-bar">
+            <button id="btn-rapid-prev" class="rapid-nav-btn" onclick="app.prevRapidCard()">◀ 前へ</button>
+            <div id="rapid-progress-text" class="rapid-progress-text">1 / 1</div>
+            <button id="btn-rapid-next" class="rapid-nav-btn" onclick="app.nextRapidCard()">次へ ▶</button>
+          </div>
+
+          <div class="rapid-sub-actions">
+            <button class="btn-sub-link" onclick="app.resetRapidToFirst()">⏮ 最初の単語に戻る</button>
+          </div>
+        </div>
       </main>
     </div>
 
