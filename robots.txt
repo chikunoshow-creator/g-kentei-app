@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://chikunoshow-creator.github.io/g-kentei-app/sitemap.xml
