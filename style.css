@@ -841,3 +841,132 @@ header h1 {
   padding: 4px 8px 16px;
   line-height: 1.4;
 }
+/* ==================== フッターリンク ＆ 法的情報モーダル ==================== */
+.footer-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.footer-link-btn {
+  background: transparent;
+  border: none;
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.footer-link-btn:active {
+  opacity: 0.7;
+}
+.footer-link-sep {
+  color: var(--border);
+  font-size: 0.75rem;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+.legal-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9000;
+  animation: fadeIn 0.2s ease;
+}
+
+.legal-modal {
+  background: var(--card-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.legal-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.legal-modal-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.legal-modal-close {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.legal-modal-close:active {
+  opacity: 0.7;
+}
+
+.legal-modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--text);
+}
+.legal-updated-at {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: right;
+  margin-bottom: 14px;
+}
+.legal-section {
+  margin-bottom: 16px;
+}
+.legal-section:last-child {
+  margin-bottom: 0;
+}
+.legal-section h4 {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+.legal-section p {
+  margin-bottom: 6px;
+  color: var(--text);
+  word-break: break-word;
+}
+.legal-section p:last-child {
+  margin-bottom: 0;
+}
+
+.legal-modal-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
