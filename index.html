@@ -296,9 +296,27 @@
     </div>
 
     <footer class="app-footer">
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" onclick="app.openLegalModal('terms')">利用規約</button>
+        <span class="footer-link-sep">|</span>
+        <button type="button" class="footer-link-btn" onclick="app.openLegalModal('privacy')">プライバシーポリシー</button>
+      </div>
       ※ 本アプリはサービス改善のため Google Analytics を利用しています（個人の解答内容は送信されません）。
     </footer>
-
+  </div>
+  
+  <!-- 利用規約・プライバシーポリシー モーダル -->
+  <div id="legal-modal" class="legal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" onclick="if (event.target === this) app.closeLegalModal()">
+    <div class="legal-modal">
+      <div class="legal-modal-header">
+        <h3 id="legal-modal-title" class="legal-modal-title">法的情報</h3>
+        <button type="button" class="legal-modal-close" onclick="app.closeLegalModal()" aria-label="閉じる">✕</button>
+      </div>
+      <div id="legal-modal-body" class="legal-modal-body"></div>
+      <div class="legal-modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="app.closeLegalModal()">閉じる</button>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast">コピーしました！</div>
