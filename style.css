@@ -28,6 +28,7 @@ body {
   color: var(--text);
   line-height: 1.6;
   padding-bottom: env(safe-area-inset-bottom);
+  overflow-x: hidden;
 }
 
 .container {
@@ -140,9 +141,12 @@ header h1 {
 .chapter-drill-controls {
   display: flex;
   gap: 8px;
+  width: 100%;
 }
 .count-select {
-  flex: 0 0 86px !important;
+  flex: 0 0 82px !important;
+  width: 82px !important;
+  max-width: 82px !important;
 }
 .btn-chapter {
   background: var(--primary-light);
@@ -516,15 +520,28 @@ header h1 {
   display: flex;
   gap: 8px;
   margin-bottom: 10px;
+  width: 100%;
 }
 .filter-select {
   flex: 1;
-  padding: 9px 10px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  padding: 9px 8px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   background: #ffffff;
   color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#terms-chapter-filter {
+  flex: 1.35;
+}
+#terms-status-filter {
+  flex: 1;
 }
 
 .terms-mode-toggle {
