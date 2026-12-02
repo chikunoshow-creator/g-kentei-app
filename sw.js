@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gkentei-v5';
+const CACHE_NAME = 'gkentei-v6';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -16,10 +16,16 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  const requestUrl = new URL(event.request.url);
+  // 自ドメイン以外の通信（Google Analytics / GTM等）やGET以外はSWで横取りしない
+  if (event.request.method !== 'GET' || requestUrl.origin !== self.location.origin) {
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200 && event.request.method === 'GET') {
+        if (networkResponse && networkResponse.status === 200) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseToCache);
