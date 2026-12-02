@@ -5,10 +5,14 @@ import { QuizManager } from './js/quizManager.js';
 import { TermsManager } from './js/termsManager.js';
 import { analytics } from './js/analytics.js';
 import { LEGAL_DOCS } from './js/legal.js';
+import { INFO_CONFIG } from './js/infoConfig.js';
 
 class GKenteiMasterApp {
   constructor() {
     this.currentMainTab = 'quiz';
+    this.lastLearningTab = 'quiz';
+    this.initDOM();
+    this.initInfoSection();
     this.initDOM();
 
     this.quiz = new QuizManager(
@@ -33,12 +37,14 @@ class GKenteiMasterApp {
   initDOM() {
     this.tabSections = {
       quiz: document.getElementById('section-quiz'),
-      terms: document.getElementById('section-terms')
+      terms: document.getElementById('section-terms'),
+      info: document.getElementById('section-info')
     };
     this.tabButtons = {
       quiz: document.getElementById('tab-btn-quiz'),
       terms: document.getElementById('tab-btn-terms')
     };
+    this.infoBtnEl = document.getElementById('btn-open-info');
     this.screens = {
       home: document.getElementById('screen-home'),
       quiz: document.getElementById('screen-quiz'),
@@ -73,6 +79,10 @@ class GKenteiMasterApp {
 
   switchMainTab(tabName) {
     this.currentMainTab = tabName;
+    this.lastLearningTab = tabName;
+    this.tabSections.info?.classList.add('hidden');
+    this.infoBtnEl?.classList.remove('active');
+
     if (tabName === 'quiz') {
       this.tabSections.quiz?.classList.remove('hidden');
       this.tabSections.terms?.classList.add('hidden');
@@ -190,7 +200,123 @@ class GKenteiMasterApp {
     analytics.trackEvent('resume_terms_bookmark');
   }
   dismissBookmark() { this.terms.dismissBookmark(); }
-  
+// ===== アプリ情報（Info）セクション =====
+  initInfoSection() {
+    const versionEl = document.getElementById('info-version-badge');
+    const titleEl = document.getElementById('info-hero-title');
+    const auxEl = document.getElementById('info-auxiliary-text');
+    const amazonEl = document.getElementById('info-link-amazon');
+    const amazonDiscEl = document.getElementById('info-amazon-disclosure');
+    const bmacEl = document.getElementById('info-link-bmac');
+    const contactEl = document.getElementById('info-link-contact');
+    const creditListEl = document.getElementById('info-credit-list');
+
+    if (versionEl) versionEl.textContent = INFO_CONFIG.version;
+    if (titleEl) titleEl.textContent = INFO_CONFIG.appName;
+    if (auxEl) auxEl.textContent = INFO_CONFIG.auxiliaryNotice;
+
+    if (amazonEl) {
+      if (INFO_CONFIG.links.amazonUrl) {
+        amazonEl.href = INFO_CONFIG.links.amazonUrl;
+      } else {
+        amazonEl.classList.add('hidden');
+      }
+    }
+    if (amazonDiscEl) {
+      amazonDiscEl.textContent = INFO_CONFIG.links.amazonDisclosure || '';
+    }
+    if (bmacEl) {
+      if (INFO_CONFIG.links.bmacUrl) {
+        bmacEl.href = INFO_CONFIG.links.bmacUrl;
+      } else {
+        bmacEl.classList.add('hidden');
+      }
+    }
+    if (contactEl) {
+      if (INFO_CONFIG.links.contactUrl) {
+        contactEl.href = INFO_CONFIG.links.contactUrl;
+      } else {
+        contactEl.classList.add('hidden');
+      }
+    }
+
+    if (creditListEl && Array.isArray(INFO_CONFIG.credits)) {
+      creditListEl.innerHTML = '';
+      INFO_CONFIG.credits.forEach((item) => {
+        const block = document.createElement('div');
+        block.className = 'credit-item';
+
+        const roleEl = document.createElement('div');
+        roleEl.className = 'credit-role';
+        roleEl.textContent = item.role;
+        block.appendChild(roleEl);
+
+        const namesEl = document.createElement('div');
+        namesEl.className = 'credit-names';
+        namesEl.textContent = item.names;
+        block.appendChild(namesEl);
+
+        if (item.note) {
+          const noteEl = document.createElement('div');
+          noteEl.className = 'credit-note';
+          noteEl.textContent = item.note;
+          block.appendChild(noteEl);
+        }
+
+        creditListEl.appendChild(block);
+      });
+    }
+  }
+
+  openInfo() {
+    if (this.currentMainTab === 'info') {
+      this.closeInfo();
+      return;
+    }
+    this.lastLearningTab = this.currentMainTab === 'terms' ? 'terms' : 'quiz';
+    this.currentMainTab = 'info';
+
+    this.tabSections.quiz?.classList.add('hidden');
+    this.tabSections.terms?.classList.add('hidden');
+    this.tabSections.info?.classList.remove('hidden');
+
+    this.tabButtons.quiz?.classList.remove('active');
+    this.tabButtons.terms?.classList.remove('active');
+    this.infoBtnEl?.classList.add('active');
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    analytics.trackPageView('/g-kentei-app/#info', 'G検定 突破マスター｜アプリ情報');
+    analytics.trackEvent('open_info');
+  }
+
+  closeInfo() {
+    this.switchMainTab(this.lastLearningTab || 'quiz');
+  }
+
+  async shareApp() {
+    const { shareTitle, shareText, shareUrl } = INFO_CONFIG.links;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: shareTitle,
+          text: shareText,
+          url: shareUrl
+        });
+        analytics.trackEvent('share_app', { method: 'web_share' });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      this.showToast('アプリのURLをコピーしました！');
+      analytics.trackEvent('share_app', { method: 'clipboard' });
+    } catch {
+      this.showToast('URLの共有に対応していません');
+    }
+  }  
 // ===== 利用規約 ＆ プライバシーポリシー モーダル =====
   openLegalModal(type) {
     const doc = LEGAL_DOCS[type];
