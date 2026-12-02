@@ -3,6 +3,7 @@ import { TERMS } from './terms.js';
 import { storage } from './js/storage.js';
 import { QuizManager } from './js/quizManager.js';
 import { TermsManager } from './js/termsManager.js';
+import { analytics } from './js/analytics.js';
 
 class GKenteiMasterApp {
   constructor() {
@@ -68,6 +69,7 @@ class GKenteiMasterApp {
       this.tabButtons.quiz?.classList.add('active');
       this.tabButtons.terms?.classList.remove('active');
       this.quiz.updateHomeStats();
+      analytics.trackPageView('/g-kentei-app/', 'G検定 突破マスター｜問題集');
     } else {
       this.tabSections.quiz?.classList.add('hidden');
       this.tabSections.terms?.classList.remove('hidden');
@@ -75,13 +77,31 @@ class GKenteiMasterApp {
       this.tabButtons.terms?.classList.add('active');
       this.terms.updateBookmarkBanner();
       this.terms.renderTerms();
+      analytics.trackPageView('/g-kentei-app/#terms', 'G検定 突破マスター｜単語帳');
     }
+    analytics.trackEvent('select_tab', { tab_name: tabName });
   }
 
   switchScreen(screenName) {
     Object.values(this.screens).forEach(el => el?.classList.add('hidden'));
     this.screens[screenName]?.classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'instant' });
+
+    if (screenName === 'quiz') {
+      analytics.trackPageView('/g-kentei-app/#quiz', 'G検定 突破マスター｜演習中');
+    } else if (screenName === 'result') {
+      analytics.trackPageView('/g-kentei-app/#result', 'G検定 突破マスター｜結果');
+      const total = this.quiz.sessionAnswers.length;
+      const pct = total > 0 ? Math.round((this.quiz.score / total) * 100) : 0;
+      analytics.trackEvent('complete_quiz', {
+        mode: this.quiz.currentMode,
+        score: this.quiz.score,
+        answered_count: total,
+        accuracy_pct: pct
+      });
+    } else if (screenName === 'home') {
+      analytics.trackPageView('/g-kentei-app/', 'G検定 突破マスター｜ホーム');
+    }
   }
 
   // ===== 問題集メソッド（HTMLハンドラ委譲） =====
@@ -92,12 +112,45 @@ class GKenteiMasterApp {
     this.switchScreen('home');
   }
 
-  startQuiz(mode) { this.quiz.startQuiz(mode); }
-  startChapterQuiz() { this.quiz.startChapterQuiz(); }
-  abortQuiz() { this.quiz.abortQuiz(); }
+  startQuiz(mode) {
+    this.quiz.startQuiz(mode);
+    if (this.quiz.activeQuestions.length > 0) {
+      analytics.trackEvent('start_quiz', {
+        mode,
+        question_count: this.quiz.activeQuestions.length
+      });
+    }
+  }
+
+  startChapterQuiz() {
+    const ch = document.getElementById('quiz-chapter-select')?.value || 'all';
+    this.quiz.startChapterQuiz();
+    if (this.quiz.activeQuestions.length > 0) {
+      analytics.trackEvent('start_quiz', {
+        mode: 'chapter',
+        chapter: ch,
+        question_count: this.quiz.activeQuestions.length
+      });
+    }
+  }
+
+  abortQuiz() {
+    const answeredCount = this.quiz.sessionAnswers.length;
+    this.quiz.abortQuiz();
+    if (answeredCount > 0) {
+      analytics.trackEvent('abort_quiz', { answered_count: answeredCount });
+    }
+  }
+
   nextQuestion() { this.quiz.nextQuestion(); }
-  copyResultForAI() { this.quiz.copyResultForAI(); }
-  shareResultForAI() { this.quiz.shareResultForAI(); }
+  copyResultForAI() {
+    this.quiz.copyResultForAI();
+    analytics.trackEvent('share_result', { method: 'copy' });
+  }
+  shareResultForAI() {
+    this.quiz.shareResultForAI();
+    analytics.trackEvent('share_result', { method: 'web_share' });
+  }
 
   clearWrongHistory() {
     if (confirm('学習履歴・成績データをすべてリセットしますか？')) {
@@ -109,8 +162,11 @@ class GKenteiMasterApp {
 
   // ===== 単語帳メソッド（HTMLハンドラ委譲） =====
   renderTerms() { this.terms.renderTerms(); }
-  renderTermsList() { this.terms.renderTerms(); } // 後方互換エイリアス
-  setTermsViewMode(mode) { this.terms.setViewMode(mode); }
+  renderTermsList() { this.terms.renderTerms(); }
+  setTermsViewMode(mode) {
+    this.terms.setViewMode(mode);
+    analytics.trackEvent('switch_terms_mode', { view_mode: mode });
+  }
   toggleCardMode() { this.terms.toggleCardMode(); }
   toggleRapidTapAdvance() { this.terms.toggleRapidTapAdvance(); }
   toggleTermLearned(id, event) { this.terms.toggleTermLearned(id, event); }
@@ -119,7 +175,10 @@ class GKenteiMasterApp {
   prevRapidCard() { this.terms.prevRapidCard(); }
   nextRapidCard() { this.terms.nextRapidCard(); }
   resetRapidToFirst() { this.terms.resetRapidToFirst(); }
-  resumeBookmark() { this.terms.resumeBookmark(); }
+  resumeBookmark() {
+    this.terms.resumeBookmark();
+    analytics.trackEvent('resume_terms_bookmark');
+  }
   dismissBookmark() { this.terms.dismissBookmark(); }
 
   // ===== PWA強制更新 =====
