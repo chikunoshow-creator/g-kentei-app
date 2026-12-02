@@ -970,3 +970,233 @@ body.modal-open {
   border-top: 1px solid var(--border);
   flex-shrink: 0;
 }
+/* ==================== ヘッダー右上インフォボタン ＆ Info画面 ==================== */
+header {
+  position: relative;
+}
+header h1 {
+  padding: 0 44px;
+}
+
+.header-info-btn {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.header-info-btn:active {
+  transform: scale(0.94);
+}
+.header-info-btn.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.info-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.btn-back-learning {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-back-learning:active {
+  opacity: 0.75;
+}
+.info-version-badge {
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid #bfdbfe;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.info-hero {
+  text-align: center;
+  margin-bottom: 16px;
+}
+.info-hero-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.info-hero-sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.info-callout {
+  background: var(--warning-light);
+  border: 1.5px solid #fde68a;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 18px;
+}
+.info-callout-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #92400e;
+  margin-bottom: 4px;
+}
+.info-callout-text {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #78350f;
+  line-height: 1.6;
+}
+
+.info-section-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  padding-left: 2px;
+}
+
+.info-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.info-link-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.info-link-btn:active {
+  transform: scale(0.98);
+  background: var(--bg);
+}
+.info-link-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.info-link-arrow {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 800;
+}
+
+.info-link-amazon {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #78350f;
+}
+.info-link-bmac {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  border-color: #fdba74;
+  color: #9a3412;
+}
+.info-link-share {
+  background: var(--primary-light);
+  border-color: #bfdbfe;
+  color: var(--primary);
+}
+
+.info-disclosure {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-top: -4px;
+  margin-bottom: 4px;
+  padding: 0 4px;
+}
+
+.info-legal-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.info-legal-btn {
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+.info-legal-btn:active {
+  opacity: 0.75;
+}
+
+/* クレジットカード */
+.credit-card {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #f8fafc;
+  border-radius: 16px;
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.35);
+}
+.credit-heading {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #93c5fd;
+  margin-bottom: 14px;
+}
+.credit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.credit-role {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.03em;
+}
+.credit-names {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-top: 1px;
+}
+.credit-note {
+  font-size: 0.68rem;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
