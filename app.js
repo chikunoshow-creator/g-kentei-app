@@ -4,6 +4,7 @@ import { storage } from './js/storage.js';
 import { QuizManager } from './js/quizManager.js';
 import { TermsManager } from './js/termsManager.js';
 import { analytics } from './js/analytics.js';
+import { LEGAL_DOCS } from './js/legal.js';
 
 class GKenteiMasterApp {
   constructor() {
@@ -44,6 +45,15 @@ class GKenteiMasterApp {
       result: document.getElementById('screen-result')
     };
     this.toastEl = document.getElementById('toast');
+    this.legalModalEl = document.getElementById('legal-modal');
+    this.legalModalTitleEl = document.getElementById('legal-modal-title');
+    this.legalModalBodyEl = document.getElementById('legal-modal-body');
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        this.closeLegalModal();
+      }
+    });
   }
 
   showToast(message) {
@@ -180,7 +190,55 @@ class GKenteiMasterApp {
     analytics.trackEvent('resume_terms_bookmark');
   }
   dismissBookmark() { this.terms.dismissBookmark(); }
+  
+// ===== 利用規約 ＆ プライバシーポリシー モーダル =====
+  openLegalModal(type) {
+    const doc = LEGAL_DOCS[type];
+    if (!doc || !this.legalModalEl) return;
 
+    if (this.legalModalTitleEl) {
+      this.legalModalTitleEl.textContent = doc.title;
+    }
+
+    if (this.legalModalBodyEl) {
+      this.legalModalBodyEl.innerHTML = '';
+
+      const updatedEl = document.createElement('div');
+      updatedEl.className = 'legal-updated-at';
+      updatedEl.textContent = `最終改定日：${doc.updatedAt}`;
+      this.legalModalBodyEl.appendChild(updatedEl);
+
+      doc.sections.forEach((sec) => {
+        const sectionEl = document.createElement('section');
+        sectionEl.className = 'legal-section';
+
+        const h4 = document.createElement('h4');
+        h4.textContent = sec.heading;
+        sectionEl.appendChild(h4);
+
+        sec.paragraphs.forEach((text) => {
+          const p = document.createElement('p');
+          p.textContent = text;
+          sectionEl.appendChild(p);
+        });
+
+        this.legalModalBodyEl.appendChild(sectionEl);
+      });
+
+      this.legalModalBodyEl.scrollTop = 0;
+    }
+
+    this.legalModalEl.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    analytics.trackEvent('view_legal', { doc_type: type });
+  }
+
+  closeLegalModal() {
+    if (!this.legalModalEl || this.legalModalEl.classList.contains('hidden')) return;
+    this.legalModalEl.classList.add('hidden');
+    document.body.classList.remove('modal-open');
+  }
+  
   // ===== PWA強制更新 =====
   async forceUpdateApp() {
     if ('caches' in window) {
