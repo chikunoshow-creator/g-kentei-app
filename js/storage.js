@@ -4,7 +4,8 @@ const STORAGE_KEYS = {
   historySnapshots: 'gkentei_snapshots',
   learnedTerms: 'gkentei_terms_learned',
   termsBookmark: 'gkentei_terms_bookmark',
-  termsSettings: 'gkentei_terms_settings'
+  termsSettings: 'gkentei_terms_settings',
+  theme: 'gkentei_theme'
 };
 
 function safeGetJSON(key, fallback) {
@@ -133,5 +134,26 @@ export const storage = {
 
   saveTermsSettings(settings) {
     safeSetJSON(STORAGE_KEYS.termsSettings, settings);
+  },
+
+  // ===== アプリ外観：テーマ設定（system / light / dark） =====
+  getTheme() {
+    try {
+      const val = localStorage.getItem(STORAGE_KEYS.theme);
+      return ['system', 'light', 'dark'].includes(val) ? val : 'system';
+    } catch (e) {
+      console.warn('Storage read error for theme:', e);
+      return 'system';
+    }
+  },
+
+  saveTheme(theme) {
+    const safeTheme = ['system', 'light', 'dark'].includes(theme) ? theme : 'system';
+    try {
+      localStorage.setItem(STORAGE_KEYS.theme, safeTheme);
+    } catch (e) {
+      console.warn('Storage write error for theme:', e);
+    }
+    return safeTheme;
   }
 };
