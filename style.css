@@ -1253,7 +1253,7 @@ body.modal-open {
 .info-link-share {
   background: var(--primary-light);
   border-color: var(--primary-border);
-  color: var(--primary);
+  color: var(--primary-text-strong);
 }
 
 .info-disclosure {
@@ -1267,61 +1267,65 @@ body.modal-open {
 
 .info-legal-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1.35fr;
   gap: 8px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 .info-legal-btn {
-  padding: 10px 8px;
+  padding: 10px 6px;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
   text-align: center;
+  white-space: nowrap;
 }
 .info-legal-btn:active {
   opacity: 0.75;
 }
 
-/* クレジットカード */
+/* クレジット（控えめな奥付風） */
 .credit-card {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  color: #f8fafc;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px 16px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 16px 8px 4px;
   text-align: center;
-  box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.35);
+  box-shadow: none;
 }
 .credit-heading {
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-size: 0.65rem;
+  font-weight: 700;
   letter-spacing: 0.16em;
-  color: #93c5fd;
-  margin-bottom: 14px;
+  color: var(--text-muted);
+  opacity: 0.8;
+  margin-bottom: 10px;
 }
 .credit-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 .credit-role {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #94a3b8;
-  letter-spacing: 0.03em;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0.85;
+  letter-spacing: 0.02em;
 }
 .credit-names {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-sub);
   margin-top: 1px;
 }
 .credit-note {
-  font-size: 0.68rem;
-  color: #cbd5e1;
-  margin-top: 2px;
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  opacity: 0.85;
+  margin-top: 1px;
 }
