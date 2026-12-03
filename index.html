@@ -35,7 +35,21 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="G検定マスター">
   <link rel="apple-touch-icon" href="icon-192.png">
-
+  
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('gkentei_theme') || 'system';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved = (saved === 'dark' || (saved === 'system' && prefersDark)) ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', resolved);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute('content', resolved === 'dark' ? '#0b1120' : '#2563eb');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -318,6 +332,14 @@
         <div class="info-callout">
           <div class="info-callout-title">🚲 学習にあたってのご案内</div>
           <div id="info-auxiliary-text" class="info-callout-text"></div>
+        </div>
+        <div class="theme-switch-box">
+          <div class="info-section-label">🎨 外観テーマ</div>
+          <div class="theme-switch-group" role="group" aria-label="外観テーマの選択">
+            <button type="button" id="theme-btn-system" class="theme-switch-btn active" onclick="app.setTheme('system')">📱 端末に従う</button>
+            <button type="button" id="theme-btn-light" class="theme-switch-btn" onclick="app.setTheme('light')">☀️ ライト</button>
+            <button type="button" id="theme-btn-dark" class="theme-switch-btn" onclick="app.setTheme('dark')">🌙 ダーク</button>
+          </div>
         </div>
 
         <div class="info-section-label">公式テキスト・サポート・シェア</div>
