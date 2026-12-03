@@ -13,6 +13,7 @@ class GKenteiMasterApp {
     this.lastLearningTab = 'quiz';
     this.initDOM();
     this.initInfoSection();
+    this.initTheme();
     this.initDOM();
 
     this.quiz = new QuizManager(
@@ -364,7 +365,52 @@ class GKenteiMasterApp {
     this.legalModalEl.classList.add('hidden');
     document.body.classList.remove('modal-open');
   }
-  
+  // ===== 外観テーマ（ライト / ダーク / 端末に従う） =====
+  initTheme() {
+    this.themeMediaQuery = window.matchMedia
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+
+    this.applyTheme(storage.getTheme());
+
+    if (this.themeMediaQuery) {
+      const handleSystemChange = () => {
+        if (storage.getTheme() === 'system') {
+          this.applyTheme('system');
+        }
+      };
+      if (this.themeMediaQuery.addEventListener) {
+        this.themeMediaQuery.addEventListener('change', handleSystemChange);
+      } else if (this.themeMediaQuery.addListener) {
+        this.themeMediaQuery.addListener(handleSystemChange);
+      }
+    }
+  }
+
+  setTheme(theme) {
+    const saved = storage.saveTheme(theme);
+    this.applyTheme(saved);
+    analytics.trackEvent('change_theme', { theme: saved });
+  }
+
+  applyTheme(theme) {
+    const prefersDark = this.themeMediaQuery ? this.themeMediaQuery.matches : false;
+    const resolved = (theme === 'dark' || (theme === 'system' && prefersDark)) ? 'dark' : 'light';
+
+    document.documentElement.setAttribute('data-theme', resolved);
+
+    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute('content', resolved === 'dark' ? '#0b1120' : '#2563eb');
+    }
+
+    ['system', 'light', 'dark'].forEach((key) => {
+      const btn = document.getElementById(`theme-btn-${key}`);
+      if (btn) {
+        btn.classList.toggle('active', key === theme);
+      }
+    });
+  }
   // ===== PWA強制更新 =====
   async forceUpdateApp() {
     if ('caches' in window) {
