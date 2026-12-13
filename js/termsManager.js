@@ -1,4 +1,3 @@
-
 import { storage } from './storage.js';
 
 function escapeHtml(str) {
@@ -25,6 +24,9 @@ export class TermsManager {
     this.rapidIndex = 0;
     this.rapidIsBack = false;
     this.isRestoringBookmark = false;
+
+    this._searchDebounceTimer = null;
+    this._lastSearchInputVal = '';
 
     this.syncControlsFromState();
     this.updateBookmarkBanner();
@@ -86,6 +88,7 @@ export class TermsManager {
 
     return terms.filter(t => {
       const matchKeyword =
+        !searchKeyword ||
         t.term.toLowerCase().includes(searchKeyword) ||
         t.meaning.toLowerCase().includes(searchKeyword);
       const matchChapter = chapterFilter === 'all' || String(t.chapter) === chapterFilter;
@@ -139,6 +142,32 @@ export class TermsManager {
   }
 
   renderTerms() {
+    const searchInput = document.getElementById('terms-search-input');
+    const currentKeyword = searchInput ? searchInput.value : '';
+    const isTypingSearch =
+      this.viewMode === 'list' &&
+      document.activeElement === searchInput &&
+      currentKeyword !== this._lastSearchInputVal;
+
+    this._lastSearchInputVal = currentKeyword;
+
+    if (this._searchDebounceTimer) {
+      clearTimeout(this._searchDebounceTimer);
+      this._searchDebounceTimer = null;
+    }
+
+    if (isTypingSearch) {
+      this._searchDebounceTimer = setTimeout(() => {
+        this._searchDebounceTimer = null;
+        this._executeRenderTerms();
+      }, 150);
+      return;
+    }
+
+    this._executeRenderTerms();
+  }
+
+  _executeRenderTerms() {
     const filtered = this.getFilteredTerms();
     this.updateSummaryStats(filtered.length);
     this.syncControlsFromState();
@@ -160,11 +189,31 @@ export class TermsManager {
     }
   }
 
-  // 通常（3D）一覧描画
+  // 通常（3D）一覧描画（DocumentFragment + イベント委譲で高速化）
   renderListView(filtered) {
     const learnedIds = new Set(storage.getLearnedTermIds());
     const container = document.getElementById('terms-card-list');
     if (!container) return;
+
+    if (!container.dataset.delegated) {
+      container.addEventListener('click', (e) => {
+        const learnBtn = e.target.closest('.term-learn-btn');
+        if (learnBtn) {
+          e.stopPropagation();
+          e.preventDefault();
+          const termId = Number(learnBtn.dataset.termId);
+          if (!Number.isNaN(termId)) {
+            this.toggleTermLearned(termId, e);
+          }
+          return;
+        }
+        const wrapper = e.target.closest('.flashcard-wrapper');
+        if (wrapper) {
+          wrapper.classList.toggle('flipped');
+        }
+      });
+      container.dataset.delegated = '1';
+    }
 
     container.innerHTML = '';
 
@@ -174,6 +223,7 @@ export class TermsManager {
     }
 
     const frontIsTerm = this.cardFrontMode === 'term';
+    const fragment = document.createDocumentFragment();
 
     filtered.forEach(item => {
       const isLearned = learnedIds.has(item.id);
@@ -182,7 +232,6 @@ export class TermsManager {
 
       const wrapper = document.createElement('div');
       wrapper.className = `flashcard-wrapper ${isLearned ? 'is-learned' : ''}`;
-      wrapper.onclick = () => wrapper.classList.toggle('flipped');
 
       wrapper.innerHTML = `
         <div class="flashcard-inner">
@@ -190,7 +239,7 @@ export class TermsManager {
             <div class="card-top-row">
               <span class="term-chapter-badge">第${item.chapter}章</span>
               <span class="side-label">【表面】</span>
-              <button class="term-learn-btn" onclick="app.toggleTermLearned(${item.id}, event)">
+              <button type="button" class="term-learn-btn" data-term-id="${item.id}">
                 ${isLearned ? '⭐️' : '☆'}
               </button>
             </div>
@@ -203,7 +252,7 @@ export class TermsManager {
             <div class="card-top-row">
               <span class="term-chapter-badge">第${item.chapter}章</span>
               <span class="side-label">【裏面：答え】</span>
-              <button class="term-learn-btn" onclick="app.toggleTermLearned(${item.id}, event)">
+              <button type="button" class="term-learn-btn" data-term-id="${item.id}">
                 ${isLearned ? '⭐️' : '☆'}
               </button>
             </div>
@@ -213,8 +262,10 @@ export class TermsManager {
           </div>
         </div>
       `;
-      container.appendChild(wrapper);
+      fragment.appendChild(wrapper);
     });
+
+    container.appendChild(fragment);
   }
 
   toggleTermLearned(termId, event) {
