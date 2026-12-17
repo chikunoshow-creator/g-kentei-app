@@ -4,13 +4,13 @@
 
 export const INFO_CONFIG = {
   appName: 'G検定 突破マスター',
-  version: 'v1.0',
+  version: 'v1.1',
   auxiliaryNotice:
     'このアプリはあくまで日々のインプットを定着させるための『補助輪』です。G検定合格への一番の近道は、公式テキストをしっかりと読み込みましょう。',
   links: {
     shareTitle: 'G検定 突破マスター｜無料G検定対策アプリ',
     shareText:
-      '全8章147問の解説付き問題集・60分60問の本番模擬試験・高速周回単語帳を搭載した無料のG検定対策アプリです！',
+      '全8章331問の解説付き問題集・60分60問の本番模擬試験・561語の高速周回単語帳を搭載した無料のG検定対策アプリです！',
     shareUrl: 'https://chikunoshow-creator.github.io/g-kentei-app/',
     amazonUrl: 'https://link.amazon/B05gj595K',
     amazonDisclosure:

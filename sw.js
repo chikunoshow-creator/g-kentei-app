@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gkentei-v13';
+const CACHE_NAME = 'gkentei-v14';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
